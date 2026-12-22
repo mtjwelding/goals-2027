@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="2027 Goals">
+<meta name="theme-color" content="#16171a">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
+<title>2027 Goals</title>
+<meta name="claude:search" content="A personal 2027 goals tracker with a year calendar of daily tasks that can be switched between day, week, month and year views and checked off. Separate pages for physical health, spiritual health, family finances and a welding business let you enter year-end targets and see the weekly or monthly pace needed. Dark industrial look with bold condensed headings, like a habit tracker or goal planner app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f0ec,#131417);--card:light-dark(#fff,#1d1f23);--ink:light-dark(#18191c,#ecebe7);--mute:light-dark(#66676c,#9c9ea5);--line:light-dark(#dcd8d1,#2d3036);--phy:#e0453a;--spi:#4f86ea;--fin:#25a065;--mtj:#f07a1a;--acc:#f07a1a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.bebas{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;letter-spacing:.02em;line-height:1.05;margin:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:5;background:#16171a;color:#f1efea;border-bottom:3px solid var(--acc)}
+header .wrap{display:flex;align-items:center;gap:16px;min-height:56px;flex-wrap:wrap}
+.brand{font-size:28px;color:#fff;text-decoration:none;white-space:nowrap}
+.brand b{color:var(--acc);font-weight:400}
+nav{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+nav a{flex:none;color:#c9c7c2;text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:500;font-size:15px;border-bottom:3px solid transparent}
+nav a.on{color:#fff;background:#25272c;border-bottom-color:var(--c,var(--acc))}
+#sync{font-size:12px;color:#9c9ea5;white-space:nowrap}
+</style>
+<header><div class="wrap">
+<a class="brand bebas" href="#home">2027 <b>Goals</b></a>
+<nav id="nav">
+<a href="#home" data-r="home">Home</a>
+<a href="#physical" data-r="physical" style="--c:var(--phy)">Physical</a>
+<a href="#spiritual" data-r="spiritual" style="--c:var(--spi)">Spiritual</a>
+<a href="#finances" data-r="finances" style="--c:var(--fin)">Finances</a>
+<a href="#mtj" data-r="mtj" style="--c:var(--mtj)">MTJ Welding</a>
+</nav>
+<span id="sync">Saved on this device</span>
+</div></header>
+
+<style>
+main{padding:20px 0 60px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;padding:8px 14px;border-radius:7px;min-height:40px;font-weight:500}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.navd{display:flex;align-items:center;gap:6px}
+.navd button{width:44px;height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-size:20px}
+.navd .today{width:auto;padding:0 14px;font-size:15px;font-weight:500}
+.ttl{font-size:clamp(32px,6vw,52px)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 16px}
+.chips button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 14px;min-height:36px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.chips button i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chips button.on{border-color:var(--ink);font-weight:600}
+.role{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--line);color:var(--ink);vertical-align:middle;font-family:"IBM Plex Sans"}
+.role.s{background:var(--acc);color:#fff}
+.pbar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0 4px}
+.pbar i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .3s}
+.muted{color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.grp{margin-top:14px}
+.grp h3{font-size:22px;color:var(--c);margin-bottom:4px}
+.task{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
+.task:last-child{border-bottom:0}
+.task input{appearance:none;flex:none;width:24px;height:24px;border:2px solid var(--c);border-radius:6px;margin:0;display:grid;place-content:center;cursor:pointer;background:var(--card)}
+.task input:checked{background:var(--c)}
+.task input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.task.done span{color:var(--mute);text-decoration:line-through}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.week{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
+.week .card{padding:12px}
+.week .card.now{border:2px solid var(--acc)}
+.week h3{font-size:22px;display:flex;justify-content:space-between;align-items:center;gap:6px;cursor:pointer}
+.week .task{font-size:14px;padding:7px 2px;min-height:40px}
+.week .task input{width:20px;height:20px}
+.out{opacity:.4;pointer-events:none}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.mgrid .h{font-size:12px;color:var(--mute);text-align:center;padding:4px 0;font-weight:600}
+.cell{background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:78px;padding:6px;display:flex;flex-direction:column;gap:3px;text-align:left;cursor:pointer}
+.cell b{font-family:"Bebas Neue";font-weight:400;font-size:22px;line-height:1}
+.cell.s{box-shadow:inset 0 3px 0 var(--acc)}
+.cell.now{border:2px solid var(--ink)}
+.cell small{font-size:12px;color:var(--mute)}
+.cell .pbar{height:6px;margin:auto 0 0}
+.yr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.yr h3{font-size:22px;margin-bottom:6px}
+.yr .mgrid{gap:3px}
+.sq{aspect-ratio:1;border-radius:3px;border:0;padding:0;background:var(--line);cursor:pointer;position:relative}
+.sq.s::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:var(--acc)}
+.sq.now{outline:2px solid var(--ink)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:12px;align-items:center}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+details.set{margin-top:28px}
+details.set summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:8px 0}
+.row label{display:grid;gap:4px;font-size:14px}
+input[type=number],input[type=text],input[type=date],select,textarea{font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:44px}
+textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,monospace}
+.btn{border:0;background:var(--ink);color:var(--bg);border-radius:8px;padding:0 16px;min-height:44px;font-weight:600}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+</style>
+<main id="main" class="wrap"></main>
+
+<style>
+.hero{background:var(--c);color:#fff;padding:28px 0 22px;margin:-20px 0 20px}
+.hero h1{font-size:clamp(40px,8vw,64px)}
+.hero p{max-width:70ch;margin:6px 0 12px;font-size:17px}
+.hero .pbar{background:rgba(255,255,255,.3);max-width:520px}
+.hero .pbar i{background:#fff}
+.hero small{opacity:.9}
+.pg h2{font-size:32px;margin:26px 0 10px}
+fieldset{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 14px 14px;margin:0 0 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px}
+legend{font-family:"Bebas Neue";font-size:22px;padding:0 6px;color:var(--c)}
+.fld{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.fld div{display:flex;align-items:center;gap:6px}
+.fld input{width:100%;color:var(--ink)}
+.fld i{font-style:normal;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin-top:6px}
+.tile{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:14px}
+.tile .k{font-size:14px;color:var(--mute)}
+.tile .v{font-family:"Bebas Neue";font-size:42px;line-height:1.05;color:var(--ink)}
+.tile .v small{font-size:22px;color:var(--mute)}
+.tile p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.tile.warn{border-left-color:#d1a000}
+.tile.warn p{color:var(--ink)}
+.pg ol{padding-left:22px;max-width:75ch}
+.pg ol li{margin:0 0 8px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:600}
+#wchart{width:100%;height:220px;display:block;margin-top:8px}
+.wl{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.wl li{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 6px 4px 12px;font-size:14px;display:flex;align-items:center;gap:6px}
+.wl button{border:0;background:none;width:32px;height:32px;font-size:16px;color:var(--mute)}
+</style>
+
+<script>
+{
+const Y=2027,D0=new Date(Y,0,1),DN=new Date(Y,11,31),LS='mtj-goals-2027';
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const CATS={p:{n:'Physical',c:'var(--phy)',r:'physical'},s:{n:'Spiritual',c:'var(--spi)',r:'spiritual'},f:{n:'Finances',c:'var(--fin)',r:'finances'},b:{n:'MTJ Welding',c:'var(--mtj)',r:'mtj'}};
+const DEF={shiftStart:'2027-01-01',cycle:'48',startDate:'2027-01-01',liftPct:15,firePct:10,sleepH:7,scripDays:300,serveGoal:12,efMonths:6,mortStart:7,taxPct:25,launch:7};
+let S={set:{},checks:{},wlog:[]};
+try{const r=JSON.parse(localStorage.getItem(LS));if(r)S={set:r.set||{},checks:r.checks||{},wlog:r.wlog||[]}}catch(e){}
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const key=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const parse=k=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(k||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const diff=(a,b)=>Math.round((b-a)/864e5);
+const monday=d=>addD(d,-((d.getDay()+6)%7));
+const v=k=>(S.set[k]!==undefined&&S.set[k]!=='')?S.set[k]:DEF[k];
+const n=k=>{const x=parseFloat(v(k));return isFinite(x)?x:0};
+const money=x=>'$'+Math.round(x).toLocaleString();
+const r1=x=>Math.round(x*10)/10;
+const sec=t=>{const m=/^(\d+):(\d{1,2})$/.exec(String(t||'').trim());return m?m[1]*60+ +m[2]:(parseFloat(t)>0?parseFloat(t)*60:0)};
+const fmtT=s=>`${Math.floor(s/60)}:${p2(Math.round(s%60))}`;
+const tod=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const clampY=d=>d<D0?D0:d>DN?DN:d;
+
+/* ---------- storage ---------- */
+let db=null,setT=null;
+const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const putCheck=k=>{lsSave();if(db)db.doc('checks/'+k).set({d:k,t:S.checks[k]||{}}).catch(()=>{})};
+const putState=()=>{lsSave();clearTimeout(setT);setT=setTimeout(()=>{if(db)db.doc('app/state').set({set:S.set,wlog:S.wlog}).catch(()=>{})},700)};
+
+/* ---------- shift cycle ---------- */
+function role(d){const len=v('cycle')=='24'?5:6,st=parse(v('shiftStart'))||D0,i=((diff(st,d)%len)+len)%len;return (len==6?['S1','S2','O1','O2','O3','O4']:['S1','O1','O2','O3','O4'])[i]}
+const roleName=r=>r[0]=='S'?'Shift day '+r[1]:'Off day '+r[1];
+
+/* ---------- calculations ---------- */
+let C={};
+function calc(){
+  const c={},now=clampY(tod()),mLeft=12-now.getMonth(),dLeft=diff(now,DN)+1;
+  const sw=n('startW'),gw=n('goalW'),sd=parse(v('startDate'))||D0;
+  if(gw>0)c.protein=`${Math.round(gw*.8)}–${Math.round(gw)}`;
+  if(sw>0&&gw>0){c.weeks=Math.max(diff(sd,DN)/7,1);c.lbWk=(sw-gw)/c.weeks;c.pctWk=c.lbWk/sw*100}
+  const wl=[...S.wlog].sort((a,b)=>a[0]<b[0]?-1:1),last=wl[wl.length-1];
+  if(last&&gw>0){const ld=parse(last[0]);c.last=last;c.lbWkNow=(last[1]-gw)/Math.max(diff(ld,DN)/7,1);if(sw>0)c.planAt=sw-c.lbWk*diff(sd,ld)/7}
+  c.lifts=[['sq','Squat'],['dl','Deadlift'],['pr','Press']].map(([k,l])=>{const cur=n(k),t=cur*(1+n('liftPct')/100);return {l,cur,t,mo:(t-cur)/12}});
+  const fb=sec(v('fireBase'));if(fb)c.fireQ=[1,2,3,4].map(q=>fb*(1-n('firePct')/100*q/4));
+  const tot=n('chTotal');if(tot>0)c.chDay=r1(Math.max(0,tot-n('chDone'))/dLeft);
+  c.dLeft=dLeft;c.mLeft=mLeft;
+  const ess=n('essentials');if(ess>0){c.efT=ess*n('efMonths');c.efMo=Math.max(0,(c.efT-n('efSaved'))/mLeft)}
+  const inc=n('income');if(inc>0){c.lifeLo=inc*10;c.lifeHi=inc*12;if(n('retPct')>0)c.mRet=inc*n('retPct')/100/12}
+  if(n('e529')>0)c.m529=n('e529')/12;
+  const ms=Math.min(12,Math.max(1,Math.round(n('mortStart'))));if(n('mortX')>0)c.mMort=n('mortX')/(13-ms);
+  if(n('midT')>0)c.mMid=Math.max(0,(n('midT')-n('midNow'))/mLeft);
+  if(n('profit')>0){c.taxYr=n('profit')*n('taxPct')/100;c.taxQ=c.taxYr/4}
+  const lm=Math.min(12,Math.max(1,Math.round(n('launch'))));
+  if(n('prodRev')>0&&n('prodPrice')>0){c.units=Math.ceil(n('prodRev')/n('prodPrice'));c.uMo=Math.ceil(c.units/(13-lm))}
+  if(n('matCost')>0)c.minPrice=n('matCost')*3;
+  return c;
+}
+
+/* ---------- tasks ---------- */
+const ONE={};
+[['2027-01-02','p-fire','p','Fire-ground test — log your time'],['2027-03-27','p-fire','p','Fire-ground test — log your time'],['2027-06-26','p-fire','p','Fire-ground test — log your time'],['2027-09-25','p-fire','p','Fire-ground test — log your time'],['2027-12-18','p-fire','p','Fire-ground test — log your time'],
+['2027-01-04','p-base','p','Record baselines: weight and your 3 lifts'],['2027-01-05','p-phys','p','Book annual physical with bloodwork (PEHP)'],
+['2027-01-01','s-plan','s','Pick your 2027 scripture reading plan'],
+['2027-01-04','f-budget','f','Build a zero-based 2027 budget with your wife'],['2027-01-08','f-hysa','f','Open a high-yield savings account for the emergency fund'],['2027-01-20','f-match','f','Confirm your employer retirement match'],['2027-01-25','f-sale','f','Decide how Brigham City sale money gets split (taxes first)'],['2027-01-31','f-529o','f','Open a Utah my529 account'],
+['2027-02-15','f-life','f',c=>c.lifeLo?`Get term life quotes (${money(c.lifeLo)}–${money(c.lifeHi)} coverage)`:'Get term life quotes'],['2027-03-15','f-will','f','Wills signed, guardian named for your son'],['2027-03-20','f-benef','f','Update beneficiaries on retirement plan and life policies'],['2027-12-15','f-review','f','Net worth check vs. January; draft the 2028 budget'],
+['2027-01-06','b-acct','b','Separate business checking account and card'],['2027-01-09','b-books','b','Set up bookkeeping and connect the bank feed'],['2027-01-09','b-taxacct','b','Open a separate tax savings account'],['2027-01-12','b-hours','b','Start tracking hours on every job'],
+['2027-01-15','b-est','b',c=>`Pay Q4 2026 estimated taxes — federal + Utah${c.taxQ?` (~${money(c.taxQ)})`:''}`],['2027-04-15','b-est','b',c=>`Pay Q1 estimated taxes — federal + Utah${c.taxQ?` (~${money(c.taxQ)})`:''}`],['2027-06-15','b-est','b',c=>`Pay Q2 estimated taxes — federal + Utah${c.taxQ?` (~${money(c.taxQ)})`:''}`],['2027-09-15','b-est','b',c=>`Pay Q3 estimated taxes — federal + Utah${c.taxQ?` (~${money(c.taxQ)})`:''}`],
+['2027-02-02','b-cpa','b','CPA meeting: estimates, shop deduction, S-Corp'],['2027-03-15','b-ideas','b','List 10 product ideas'],['2027-03-31','b-pick','b','Pick 3 products that suit saw-and-torch work'],['2027-04-20','b-jig','b','Build a jig for product 1'],['2027-05-15','b-proto','b','Prototype 5 of each product'],['2027-05-22','b-local','b','List prototypes locally: Marketplace, firehouses, fairs'],['2027-06-30','b-launch','b','Launch product 1 on mtjwelding.com and Etsy'],['2027-08-01','b-p2','b','Prototype product 2'],['2027-09-30','b-25','b','Check: 25 units sold?'],['2027-10-01','b-holiday','b','Start the holiday push'],['2027-11-01','b-p3','b','Products 2–3 live'],['2027-12-31','b-wrap','b','Pull 2027 numbers together for the CPA']
+].forEach(([d,id,c,x])=>(ONE[d]=ONE[d]||[]).push([id,c,x]));
+
+const TR={S1:'Strength A — station gym, 40 min (squat, press, pull-ups)',S2:'Mobility — 20 min (hips, shoulders, back)',O1:'Rest day — stroller walk',O2:'Strength B — 45 min (deadlift, row, carries)',O3:'Conditioning — 30 min (weighted-vest stairs, sled or sandbag)',O4:'Strength C or fire-ground circuit'};
+function dayTasks(d){
+  const t=[],a=(id,c,x)=>t.push({id,c,x}),r=role(d),sh=r[0]=='S',last=r==(v('cycle')=='24'?'S1':'S2'),dow=d.getDay();
+  a('p-train','p',TR[r]);
+  a('p-protein','p',C.protein?`Hit protein: ${C.protein} g`:'Hit your protein target');
+  if(r=='O1')a('p-nap','p','Nap before evening; no caffeine after 2 pm');
+  if(!sh)a('p-sleep','p',`Sleep ${v('sleepH')}+ hours tonight`);
+  a('s-scrip','s',C.chDay?`Prayer & scripture — ${C.chDay} chapters`:'Prayer & scripture — 10 min');
+  if(dow==0)a('s-church','s',sh?'Sunday lesson or sermon at the station':'Attend church');
+  if(last)a('s-quiet','s','5 min quiet time before driving home');else if(r=='O2'||r=='O3'||r=='O4')a('s-quiet','s','5 min quiet time');
+  if(!sh)a('s-fam','s','Bedtime prayer with your son');
+  if(r=='O2')a('s-dev','s','Family devotional night');
+  if(d.getDate()==10)a('b-close','b','Monthly close — reconcile, review profit and open quotes');
+  (ONE[key(d)]||[]).forEach(([id,c,x])=>a(id,c,typeof x=='function'?x(C):x));
+  return t;
+}
+const isWk=d=>d.getDay()==1||key(d)=='2027-01-01';
+const wkAnchor=d=>{const m=monday(d);return m<D0?D0:m};
+function weekTasks(an){
+  const t=[],a=(id,c,x)=>t.push({id,c,x});
+  a('p-weigh','p','Weekly weigh-in — log it on the Physical page');
+  a('b-tax','b',`Move ${v('taxPct')}% of this week's payments to the tax account`);
+  if(an>=new Date(Y,3,1))a('b-batch','b','Batch-build products on one off day');
+  return t;
+}
+function monthTasks(f){
+  const t=[],a=(id,c,x)=>t.push({id,c,x}),m=f.getMonth()+1;
+  a('s-serve','s','Service project — fix something for someone');
+  a('f-date','f','Money date with your wife');
+  a('f-ef','f',C.efMo>0?`Emergency fund transfer: ${money(C.efMo)}`:'Emergency fund transfer');
+  a('f-529','f',C.m529?`my529 deposit: ${money(C.m529)}`:'my529 deposit');
+  a('f-ret','f',C.mRet?`Retirement: confirm ${money(C.mRet)} invested`:'Retirement: confirm contributions');
+  if(m>=Math.round(n('mortStart')))a('f-mort','f',C.mMort?`Extra mortgage principal: ${money(C.mMort)}`:'Extra mortgage principal');
+  a('f-mid','f',C.mMid?`Midvale reserve: ${money(C.mMid)}`:'Midvale reserve deposit');
+  if(m>=Math.round(n('launch')))a('b-sales','b',C.uMo?`Product sales goal: ${C.uMo} units (${money(C.uMo*n('prodPrice'))})`:'Product sales goal for the month');
+  return t;
+}
+function keyed(d){const k=key(d);let l=dayTasks(d).map(t=>({...t,k}));if(isWk(d))l=l.concat(weekTasks(d).map(t=>({...t,k})));if(d.getDate()==1)l=l.concat(monthTasks(d).map(t=>({...t,k})));return l}
+const isOn=(k,id)=>!!(S.checks[k]&&S.checks[k][id]);
+function stats(d,f){const l=keyed(d).filter(t=>f=='all'||t.c==f);return {t:l.length,d:l.filter(t=>isOn(t.k,t.id)).length}}
+
+/* ---------- home ---------- */
+const V={view:'day',date:clampY(tod()),f:'all'};
+const row=(t,k)=>`<label class="task${isOn(k,t.id)?' done':''}" style="--c:${CATS[t.c].c}"><input type="checkbox" data-k="${k}" data-id="${t.id}"${isOn(k,t.id)?' checked':''} aria-label="${esc(t.x)}"><span>${esc(t.x)}</span></label>`;
+const flt=l=>l.filter(t=>V.f=='all'||t.c==V.f);
+function groups(l,k){return Object.keys(CATS).map(c=>{const x=l.filter(t=>t.c==c);return x.length?`<div class="grp" style="--c:${CATS[c].c}"><h3>${CATS[c].n}</h3>${x.map(t=>row(t,k)).join('')}</div>`:''}).join('')}
+function pct(s){return s.t?Math.round(s.d/s.t*100):0}
+
+function renderHome(){
+  const d=V.date,vw=V.view;let label='',body='';
+  if(vw=='day'){
+    const k=key(d),r=role(d),dl=flt(dayTasks(d)),wa=wkAnchor(d),wk=key(wa),wl=flt(weekTasks(wa)),fm=new Date(Y,d.getMonth(),1),mk=key(fm),ml=flt(monthTasks(fm));
+    label=`${DW[d.getDay()]}, ${MN[d.getMonth()].slice(0,3)} ${d.getDate()} <span class="role${r[0]=='S'?' s':''}">${roleName(r)}</span>`;
+    body=`<div class="cols"><div class="card"><div id="dprog"></div>${groups(dl,k)||'<p class="muted">Nothing in this category today.</p>'}</div>
+    <div><div class="card"><h2 class="bebas" style="font-size:28px">This week</h2>${groups(wl,wk)||'<p class="muted">Nothing this week.</p>'}</div>
+    <div class="card" style="margin-top:14px"><h2 class="bebas" style="font-size:28px">This month</h2>${groups(ml,mk)||'<p class="muted">Nothing this month.</p>'}</div></div></div>`;
+  }else if(vw=='week'){
+    const m=monday(d),wa=wkAnchor(d),wl=flt(weekTasks(wa));
+    label=`${MN[m.getMonth()].slice(0,3)} ${m.getDate()} – ${MN[addD(m,6).getMonth()].slice(0,3)} ${addD(m,6).getDate()}`;
+    body=`<div class="card" style="margin-bottom:12px"><h2 class="bebas" style="font-size:26px">This week</h2>${wl.map(t=>row(t,key(wa))).join('')}</div><div class="week">`+[0,1,2,3,4,5,6].map(i=>{const x=addD(m,i),k=key(x),r=role(x),out=x<D0||x>DN;
+      return `<div class="card${out?' out':''}${k==key(tod())?' now':''}"><h3 data-go="${k}">${DW[x.getDay()]} ${x.getDate()} <span class="role${r[0]=='S'?' s':''}">${out?'2026':roleName(r)}</span></h3>${out?'':flt(dayTasks(x)).map(t=>row(t,k)).join('')}</div>`}).join('')+'</div>';
+  }else if(vw=='month'){
+    const f=new Date(Y,d.getMonth(),1),lead=(f.getDay()+6)%7,dim=new Date(Y,d.getMonth()+1,0).getDate(),tk=key(tod()),ml=flt(monthTasks(f));
+    label=`${MN[f.getMonth()]} ${Y}`;
+    let cells=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div class="h">${x}</div>`).join('')+'<div></div>'.repeat(lead);
+    for(let i=1;i<=dim;i++){const x=new Date(Y,f.getMonth(),i),k=key(x),s=stats(x,V.f),r=role(x);
+      cells+=`<button class="cell${r[0]=='S'?' s':''}${k==tk?' now':''}" data-go="${k}" aria-label="${MN[f.getMonth()]} ${i}, ${s.d} of ${s.t} done"><b>${i}</b><small>${r[0]=='S'?'Shift':'Off'}</small><small>${s.d}/${s.t}</small><div class="pbar"><i style="width:${pct(s)}%"></i></div></button>`}
+    body=`<div class="mgrid">${cells}</div><p class="muted">Orange top edge = shift day. Tap a day to open it.</p><div class="card" style="margin-top:12px"><h2 class="bebas" style="font-size:26px">This month</h2>${groups(ml,key(f))}</div>`;
+  }else{
+    label=`${Y}`;const tk=key(tod()),t0=tod();
+    body='<div class="yr">'+MN.map((mn,mi)=>{const f=new Date(Y,mi,1),lead=(f.getDay()+6)%7,dim=new Date(Y,mi+1,0).getDate();let g='<div></div>'.repeat(lead);
+      for(let i=1;i<=dim;i++){const x=new Date(Y,mi,i),k=key(x),s=stats(x,V.f),p=pct(s),past=x<=t0;
+        g+=`<button class="sq${role(x)[0]=='S'?' s':''}${k==tk?' now':''}" data-go="${k}" title="${mn} ${i}: ${s.d}/${s.t}" aria-label="${mn} ${i}, ${s.d} of ${s.t} done" style="${p||past?`background:color-mix(in srgb,var(--acc) ${p}%,var(--line))`:''}"></button>`}
+      return `<div class="card"><h3>${mn}</h3><div class="mgrid">${g}</div></div>`}).join('')+'</div><div class="legend"><span><i style="background:var(--line)"></i>Not started</span><span><i style="background:color-mix(in srgb,var(--acc) 50%,var(--line))"></i>Partly done</span><span><i style="background:var(--acc)"></i>All done</span><span><i style="background:var(--line);position:relative;box-shadow:inset 0 0 0 4px var(--line),inset 0 0 0 6px var(--acc)"></i>Shift day</span></div>';
+  }
+  $('main').innerHTML=`<div class="bar"><h1 class="ttl">${label}</h1><div class="navd">${vw=='year'?'':'<button id="prev" aria-label="Previous">‹</button>'}<button class="today" id="tdy">Today</button>${vw=='year'?'':'<button id="next" aria-label="Next">›</button>'}</div></div>
+  <div class="bar"><div class="seg" role="tablist">${['day','week','month','year'].map(x=>`<button data-v="${x}" class="${vw==x?'on':''}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div></div>
+  <div class="chips"><button data-f="all" class="${V.f=='all'?'on':''}">All</button>${Object.entries(CATS).map(([c,o])=>`<button data-f="${c}" class="${V.f==c?'on':''}" style="--c:${o.c}"><i></i>${o.n}</button>`).join('')}</div>
+  ${body}
+  <details class="set card"><summary>Shift schedule and backup</summary>
+  <div class="row"><label>First shift day in your cycle<input type="date" id="f-shiftStart" data-s="shiftStart" value="${esc(v('shiftStart'))}"></label>
+  <label>Schedule<select id="f-cycle" data-s="cycle"><option value="48"${v('cycle')=='48'?' selected':''}>48 on / 96 off</option><option value="24"${v('cycle')=='24'?' selected':''}>24 on / 96 off</option></select></label></div>
+  <p class="muted">Workouts, quiet time and church tasks follow this cycle. Pick the first day of any shift.</p>
+  <h3 class="bebas" style="font-size:22px;margin-top:14px">Backup</h3><p class="muted">Copy your data to keep a backup, or paste a backup and restore it.</p>
+  <textarea id="bk" aria-label="Backup data"></textarea><div class="row"><button class="btn alt" id="bkc">Copy backup</button><button class="btn alt" id="bkr">Restore from pasted backup</button><span class="muted" id="bkm"></span></div></details>`;
+  dprog();
+}
+function dprog(){const e=$('dprog');if(!e)return;const own=flt(dayTasks(V.date)),dn=own.filter(t=>isOn(key(V.date),t.id)).length;
+  e.innerHTML=`<div class="muted">${dn} of ${own.length} done today</div><div class="pbar"><i style="width:${own.length?Math.round(dn/own.length*100):0}%"></i></div>`}
+
+/* ---------- category pages ---------- */
+const PAGES={
+p:{goal:'By December 31: down to your goal weight, stronger on three main lifts, beating your January fire-ground test time every quarter, and sleeping 7+ hours on off days.',
+ groups:[{t:'Weight',f:[['startW','Starting weight','lb'],['goalW','Goal weight by Dec 31','lb'],['startDate','Plan start date','','date']]},
+  {t:'Strength',f:[['sq','Squat now','lb'],['dl','Deadlift now','lb'],['pr','Press now','lb'],['liftPct','Strength gain goal','%']]},
+  {t:'Fire-ground test',f:[['fireBase','January time (mm:ss)','','text'],['firePct','Improvement goal','%'],['fq1','March result','','text'],['fq2','June result','','text'],['fq3','September result','','text'],['fq4','December result','','text']]},
+  {t:'Sleep',f:[['sleepH','Off-day sleep target','hrs']]}],
+ out:c=>{let h='';
+  if(c.lbWk!==undefined){h+=`<div class="tile"><div class="k">Weight to lose each week</div><div class="v">${r1(c.lbWk)} <small>lb/wk</small></div><p>${n('startW')} → ${n('goalW')} lb over ${Math.round(c.weeks)} weeks</p></div>`;
+   if(c.pctWk>1)h+=`<div class="tile warn"><div class="k">Pace check</div><div class="v">${r1(c.pctWk)}% <small>per wk</small></div><p>That's faster than about 1% of bodyweight a week. Consider a goal weight closer to ${Math.round(n('startW')-n('startW')*.01*c.weeks)} lb or fewer pounds.</p></div>`}
+  else h+=`<div class="tile"><div class="k">Weight to lose each week</div><div class="v">—</div><p>Enter your starting and goal weight.</p></div>`;
+  if(c.lbWkNow!==undefined)h+=`<div class="tile"><div class="k">From your latest weigh-in</div><div class="v">${r1(c.lbWkNow)} <small>lb/wk</small></div><p>${c.last[1]} lb on ${esc(c.last[0])}${c.planAt?`, ${c.last[1]<=c.planAt?r1(c.planAt-c.last[1])+' lb ahead of':r1(c.last[1]-c.planAt)+' lb behind'} plan`:''}</p></div>`;
+  if(c.protein)h+=`<div class="tile"><div class="k">Daily protein</div><div class="v">${c.protein} <small>g</small></div><p>0.8–1 g per pound of goal weight</p></div>`;
+  h+=`<div class="tile" style="grid-column:1/-1"><div class="k">Lift targets for Dec 31 (+${n('liftPct')}%)</div><table><thead><tr><th>Lift</th><th>Now</th><th>Dec target</th><th>Per month</th></tr></thead><tbody>${c.lifts.map(l=>`<tr><td>${l.l}</td><td>${l.cur?Math.round(l.cur):'—'}</td><td>${l.cur?Math.round(l.t):'—'}</td><td>${l.cur?'+'+r1(l.mo)+' lb':'—'}</td></tr>`).join('')}</tbody></table></div>`;
+  if(c.fireQ)h+=`<div class="tile" style="grid-column:1/-1"><div class="k">Fire-ground test targets (−${n('firePct')}% by December)</div><table><thead><tr><th>Test</th><th>Target</th><th>Result</th></tr></thead><tbody>${['March','June','September','December'].map((m,i)=>{const r=sec(v('fq'+(i+1)));return `<tr><td>${m}</td><td>${fmtT(c.fireQ[i])}</td><td>${r?fmtT(r)+(r<=c.fireQ[i]?' ✓':' — keep pushing'):'—'}</td></tr>`}).join('')}</tbody></table></div>`;
+  return h},
+ steps:['First week of January: weigh in, take a photo, test your three lifts. Book an annual physical with bloodwork through PEHP.','Hit your protein target daily. Pack station meals instead of grabbing whatever is there.','Fire-ground test: 1 mile with a 40 lb vest, 5 rounds of 10 burpees, 100 ft farmer\'s carry, 5 flights of stairs, all for time. Repeat in March, June, September and December.','Protect sleep: nap before evening on the first off day after a 48, no caffeine after 2 p.m., split night feedings with your wife before training days.','Weigh in weekly and log it below. If a call wrecks a shift workout, skip it. Don\'t try to make it up.'],
+ miles:['Q1: baselines recorded, 12 weeks of the rhythm, physical done','Q2: halfway to the weight target, lifts up 10%','Q3: fire-ground test 10% faster than January','Q4: targets hit, and a plan set for 2028']},
+s:{goal:'By December 31: prayer and scripture are a daily anchor, church every off-shift Sunday, quiet time most days, and faith habits your son grows up with.',
+ groups:[{t:'Scripture',f:[['planName','Reading plan','','text'],['chTotal','Chapters in the plan',''],['chDone','Chapters read so far',''],['scripDays','Days of prayer & scripture goal','days']]},{t:'Service',f:[['serveGoal','Service projects goal','']]}],
+ out:c=>{const cnt=id=>Object.values(S.checks).filter(o=>o&&o[id]).length,sd=cnt('s-scrip'),need=Math.max(0,n('scripDays')-sd);
+  return `<div class="tile"><div class="k">${v('planName')?esc(v('planName'))+': ':''}chapters per day</div><div class="v">${c.chDay!==undefined?c.chDay:'—'}</div><p>${c.chDay!==undefined?`${Math.max(0,n('chTotal')-n('chDone'))} chapters left over ${c.dLeft} days`:'Enter the plan\'s chapter count.'}</p></div>
+  <div class="tile"><div class="k">Prayer & scripture days</div><div class="v">${sd} <small>of ${n('scripDays')}</small></div><p>${need?`${need} more needed — ${Math.min(100,Math.round(need/c.dLeft*100))}% of the days left`:'Goal reached'}</p></div>
+  <div class="tile"><div class="k">Sundays: church or lesson</div><div class="v">${cnt('s-church')}</div><p>Checked off this year</p></div>
+  <div class="tile"><div class="k">Service projects</div><div class="v">${cnt('s-serve')} <small>of ${n('serveGoal')}</small></div><p>One a month keeps you on pace</p></div>
+  <div class="tile"><div class="k">Family devotional nights</div><div class="v">${cnt('s-dev')}</div><p>Bedtime prayers: ${cnt('s-fam')}</p></div>`},
+ steps:['Anchor it: read and pray right after your first coffee, before your phone. On shift, do it before the day starts.','Choose a reading plan by January 1 and enter its chapter count above.','Sundays on shift: read that week\'s lesson or listen to a sermon at the station.','Use your trade for service: fix a gate, railing or mailbox post for someone once a month.','Quiet time: 5 minutes in the truck before driving home from a shift.','Family: bedtime prayer with your son, and one devotional night each cycle.'],
+ miles:['Q1: reading plan picked, 60-day streak, family bedtime prayer started','Q2: three service projects done','Q3: weekly family devotional is a habit','Q4: reading plan finished, year reviewed with your wife']},
+f:{goal:'Emergency fund and family protection first, then retirement and your son\'s savings every month, then extra dollars to the mortgage.',
+ groups:[{t:'Emergency fund',f:[['essentials','Monthly household essentials','$'],['efMonths','Months to cover',''],['efSaved','Saved so far','$']]},
+  {t:'Protect & invest',f:[['income','Annual household gross income','$'],['retPct','Retirement target','%'],['e529','my529 goal for 2027','$']]},
+  {t:'Mortgage & rental',f:[['mortX','Extra mortgage principal in 2027','$'],['mortStart','Start extra payments (month 1–12)',''],['midT','Midvale reserve target','$'],['midNow','Midvale reserve now','$']]}],
+ out:c=>{const tot=(c.efMo||0)+(c.m529||0)+(c.mRet||0)+(c.mMid||0);
+  return `<div class="tile"><div class="k">Emergency fund target</div><div class="v">${c.efT?money(c.efT):'—'}</div><p>${c.efT?`${money(c.efMo)} a month for ${c.mLeft} months`:'Enter monthly essentials.'}</p></div>
+  <div class="tile"><div class="k">Term life coverage to price</div><div class="v">${c.lifeLo?money(c.lifeLo/1000)+'k':'—'}</div><p>${c.lifeLo?`${money(c.lifeLo)}–${money(c.lifeHi)} (10–12× income)`:'Enter household income.'}</p></div>
+  <div class="tile"><div class="k">Retirement each month</div><div class="v">${c.mRet?money(c.mRet):'—'}</div><p>${n('retPct')?n('retPct')+'% of gross':'Enter a retirement %.'}</p></div>
+  <div class="tile"><div class="k">my529 each month</div><div class="v">${c.m529?money(c.m529):'—'}</div><p>${c.m529?money(n('e529'))+' for the year':'Enter a yearly goal.'}</p></div>
+  <div class="tile"><div class="k">Extra mortgage principal</div><div class="v">${c.mMort?money(c.mMort):'—'}</div><p>${c.mMort?`a month from ${MN[Math.round(n('mortStart'))-1]}`:'Enter a 2027 amount.'}</p></div>
+  <div class="tile"><div class="k">Midvale reserve each month</div><div class="v">${c.mMid!==undefined?money(c.mMid):'—'}</div><p>${c.mMid!==undefined?`to reach ${money(n('midT'))}`:'Enter a reserve target.'}</p></div>
+  <div class="tile" style="--c:var(--ink)"><div class="k">Monthly total before extra mortgage</div><div class="v">${tot?money(tot):'—'}</div><p>Emergency fund, retirement, my529 and Midvale reserve. Not financial advice — check the plan with a planner or CPA.</p></div>`},
+ steps:['January: monthly money date with your wife; zero-based budget with the newborn\'s real costs.','Monthly essentials × months = emergency fund target. Automate a transfer every payday.','By March 31: term life quotes, wills with a guardian named, beneficiaries updated.','Confirm your employer retirement match and contribute at least enough to get all of it.','If the Brigham City sale money lands, decide its split before it arrives — set money aside for taxes first.','Once the emergency fund is full, send that money to extra mortgage principal.'],
+ miles:['Q1: budget running, insurance and wills done, my529 open, 1 month saved','Q2: 3 months saved, retirement contributions set','Q3: 6 months saved, extra mortgage payments start','Q4: net worth checked against January, 2028 budget drafted']},
+b:{goal:'Books closed every month with taxes set aside automatically, and at least one small repeatable product selling steadily next to the custom gate, fence and handrail work.',
+ groups:[{t:'Books & taxes',f:[['profit','Expected 2027 profit','$'],['taxPct','Tax set-aside','%']]},{t:'Products',f:[['prodRev','Product revenue goal for 2027','$'],['prodPrice','Average product price','$'],['launch','Launch month (1–12)',''],['matCost','Materials cost per unit','$']]}],
+ out:c=>`<div class="tile"><div class="k">Tax set-aside for the year</div><div class="v">${c.taxYr?money(c.taxYr):'—'}</div><p>${c.taxQ?`About ${money(c.taxQ)} per quarterly estimate — confirm amounts with your CPA`:'Enter expected profit.'}</p></div>
+  <div class="tile"><div class="k">Product units to sell</div><div class="v">${c.units||'—'}</div><p>${c.units?`${money(n('prodRev'))} ÷ ${money(n('prodPrice'))} each`:'Enter revenue goal and price.'}</p></div>
+  <div class="tile"><div class="k">Units per month after launch</div><div class="v">${c.uMo||'—'}</div><p>${c.uMo?`${MN[Math.round(n('launch'))-1]} through December — about ${money(c.uMo*n('prodPrice'))}/month`:'Set a launch month.'}</p></div>
+  <div class="tile${c.minPrice&&n('prodPrice')&&n('prodPrice')<c.minPrice?' warn':''}"><div class="k">Minimum price (materials × 3)</div><div class="v">${c.minPrice?money(c.minPrice):'—'}</div><p>${c.minPrice&&n('prodPrice')?(n('prodPrice')<c.minPrice?'Your average price is below this — raise it or cut material cost.':'Your average price clears it.'):'Enter materials cost.'}</p></div>`,
+ steps:['Keep a business-only checking account and card.','Pick one bookkeeping system and connect the bank feed.','Open a tax savings account; move your set-aside % of every payment the day it arrives.','Meet a CPA in January or February: estimates, shop-space deduction, S-Corp timing.','Monthly close by the 10th: categorize, reconcile, review profit, check open quotes.','Products: list 10 ideas, pick 3 that suit saw-and-torch work, order laser-cut blanks for detailed cutouts, build a jig for each, prototype 5, sell locally first, then launch online by June 30.'],
+ miles:['Q1: accounts separated, bookkeeping live, CPA meeting done, 3 product ideas chosen','Q2: Q1 and Q2 estimates paid, first product launched','Q3: first 25 units sold, second product prototyped','Q4: holiday push, 2–3 products live, 2027 numbers ready for the CPA']}
+};
+const fld=([k,l,u,ty])=>`<label class="fld"><span>${l}</span><div><input id="f-${k}" data-s="${k}" type="${ty||'number'}"${ty?'':' inputmode="decimal"'}${ty=='date'?' min="2026-12-01" max="2027-12-31"':''} value="${esc(S.set[k]??(ty=='date'?v(k):''))}" placeholder="${esc(DEF[k]??'')}">${u?`<i>${u}</i>`:''}</div></label>`;
+let CUR='home';
+function catProg(c){const t0=tod(),end=t0>DN?DN:t0;let d=0,t=0;
+  if(t0<D0){for(let x=D0;x<=DN;x=addD(x,1))t+=keyed(x).filter(q=>q.c==c).length;return `<small>Starts January 1 · ${t} tasks planned for 2027</small>`}
+  for(let x=D0;x<=end;x=addD(x,1))keyed(x).forEach(q=>{if(q.c==c){t++;if(isOn(q.k,q.id))d++}});
+  return `<div class="pbar"><i style="width:${t?Math.round(d/t*100):0}%"></i></div><small>${d} of ${t} tasks done so far this year</small>`}
+function renderPage(c){const P=PAGES[c];
+  $('main').innerHTML=`<div class="pg" style="--c:${CATS[c].c}"><section class="hero"><div class="wrap"><h1>${CATS[c].n}</h1><p>${P.goal}</p><div id="cprog"></div></div></section>
+  <h2>Year-end targets</h2>${P.groups.map(g=>`<fieldset><legend>${g.t}</legend>${g.f.map(fld).join('')}</fieldset>`).join('')}
+  <h2>Your pace</h2><div class="tiles" id="out"></div>
+  ${c=='p'?`<h2>Weigh-ins</h2><div class="card"><div class="row"><label>Date<input type="date" id="wd" min="2027-01-01" max="2027-12-31" value="${key(clampY(tod()))}"></label><label>Weight (lb)<input type="number" inputmode="decimal" id="ww" style="width:120px"></label><button class="btn" id="wadd">Add</button></div><svg id="wchart" role="img" aria-label="Weight plan and weigh-ins"></svg><ul class="wl" id="wlist"></ul></div>`:''}
+  <h2>Steps</h2><ol>${P.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+  <h2>Quarterly milestones</h2><div class="card">${P.miles.map((m,i)=>row({id:c+'-m'+i,c,x:m},'ms')).join('')}</div></div>`;
+  upd();
+}
+function upd(){const c=CUR[0]=='h'?null:Object.keys(CATS).find(x=>CATS[x].r==CUR);C=calc();if(!c)return;$('out').innerHTML=PAGES[c].out(C);$('cprog').innerHTML=catProg(c);if(c=='p'){wlist();chart()}}
+function wlist(){const l=[...S.wlog].sort((a,b)=>a[0]<b[0]?-1:1);$('wlist').innerHTML=l.map(([d,w])=>`<li>${esc(d.slice(5))}: <b>${esc(w)}</b> lb<button data-wdel="${esc(d)}" aria-label="Delete ${esc(d)}">×</button></li>`).join('')||'<li class="muted" style="border:0;background:none">No weigh-ins yet.</li>'}
+function chart(){const s=$('wchart');if(!s)return;const W=s.clientWidth||600,H=220,L=40,R=10,T=10,B=24;const sw=n('startW'),gw=n('goalW'),sd=parse(v('startDate'))||D0;
+  const pts=[...S.wlog].sort((a,b)=>a[0]<b[0]?-1:1).map(([d,w])=>[parse(d),+w]).filter(p=>p[0]);
+  const ys=pts.map(p=>p[1]).concat(sw>0?[sw]:[],gw>0?[gw]:[]);if(!ys.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".5" font-size="14">Enter weights to see your plan line</text>`;return}
+  const lo=Math.floor(Math.min(...ys)-3),hi=Math.ceil(Math.max(...ys)+3),X=d=>L+(W-L-R)*diff(D0,d)/365,Yp=w=>T+(H-T-B)*(hi-w)/(hi-lo||1);
+  let g='';for(let i=0;i<=4;i++){const w=lo+(hi-lo)*i/4;g+=`<line x1="${L}" x2="${W-R}" y1="${Yp(w)}" y2="${Yp(w)}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${Yp(w)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${Math.round(w)}</text>`}
+  MN.forEach((m,i)=>{if(W<420&&i%2)return;g+=`<text x="${X(new Date(Y,i,15))}" y="${H-6}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">${m.slice(0,3)}</text>`});
+  if(sw>0&&gw>0)g+=`<line x1="${X(sd)}" y1="${Yp(sw)}" x2="${X(DN)}" y2="${Yp(gw)}" stroke="var(--phy)" stroke-width="2" stroke-dasharray="6 5"/><text x="${X(DN)-4}" y="${Yp(gw)-8}" text-anchor="end" font-size="12" fill="var(--phy)">Plan → ${gw} lb</text>`;
+  if(pts.length){g+=`<polyline fill="none" stroke="currentColor" stroke-width="2.5" points="${pts.map(p=>X(p[0])+','+Yp(p[1])).join(' ')}"/>`+pts.map(p=>`<circle cx="${X(p[0])}" cy="${Yp(p[1])}" r="4" fill="currentColor"/>`).join('')}
+  s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=g}
+const ro=new ResizeObserver(()=>chart());
+
+/* ---------- routing & events ---------- */
+function route(){const h=(location.hash||'#home').slice(1);CUR=['physical','spiritual','finances','mtj'].includes(h)?h:'home';
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r==CUR));
+  C=calc();if(CUR=='home')renderHome();else{renderPage(Object.keys(CATS).find(x=>CATS[x].r==CUR));const s=$('wchart');if(s)ro.observe(s)}
+  scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.matches('input[type=checkbox][data-k]')){const k=t.dataset.k,id=t.dataset.id;S.checks[k]=S.checks[k]||{};if(t.checked)S.checks[k][id]=1;else delete S.checks[k][id];
+    t.closest('.task').classList.toggle('done',t.checked);putCheck(k);if(CUR=='home')dprog();else upd()}
+  if(t.dataset.s&&(t.type=='date'||t.tagName=='SELECT')){S.set[t.dataset.s]=t.value;putState();if(CUR=='home')renderHome();else upd()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.s&&t.type!='date'&&t.tagName!='SELECT'){S.set[t.dataset.s]=t.value;putState();upd()}});
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-go]');if(!t)return;
+  if(t.dataset.v){V.view=t.dataset.v;renderHome()}
+  else if(t.dataset.f){V.f=t.dataset.f;renderHome()}
+  else if(t.dataset.go){V.date=parse(t.dataset.go);V.view='day';renderHome();scrollTo(0,0)}
+  else if(t.id=='tdy'){V.date=clampY(tod());renderHome()}
+  else if(t.id=='prev'||t.id=='next'){const s=t.id=='prev'?-1:1,d=V.date;V.date=clampY(V.view=='day'?addD(d,s):V.view=='week'?addD(d,7*s):new Date(Y,d.getMonth()+s,1));renderHome()}
+  else if(t.id=='wadd'){const d=$('wd').value,w=parseFloat($('ww').value);if(!parse(d)||!(w>0))return;S.wlog=S.wlog.filter(x=>x[0]!=d).concat([[d,w]]);$('ww').value='';putState();upd()}
+  else if(t.dataset.wdel){S.wlog=S.wlog.filter(x=>x[0]!=t.dataset.wdel);putState();upd()}
+  else if(t.id=='bkc'){const j=JSON.stringify(S);$('bk').value=j;navigator.clipboard?.writeText(j).then(()=>$('bkm').textContent='Copied.',()=>{$('bk').select();$('bkm').textContent='Selected — copy it from the box.'})}
+  else if(t.id=='bkr'){try{const r=JSON.parse($('bk').value);if(!r||typeof r!='object'||!r.checks)throw 0;S={set:r.set||{},checks:r.checks||{},wlog:r.wlog||[]};lsSave();
+    if(db){db.doc('app/state').set({set:S.set,wlog:S.wlog}).catch(()=>{});Object.keys(S.checks).forEach(k=>db.doc('checks/'+k).set({d:k,t:S.checks[k]}).catch(()=>{}))}
+    $('bkm').textContent='Restored.';route()}catch(x){$('bkm').textContent='That doesn\'t look like a backup.'}}
+});
+
+route();
+
+/* ---------- account sync ---------- */
+(async()=>{const timer=setTimeout(()=>{},10000);try{const x=await window.claude?.use?.('db');if(!x)return;
+  const [s,c]=await Promise.all([x.doc('app/state').get(),x.collection('checks').get()]);db=x;clearTimeout(timer);
+  const has=s.exists||c.docs.length;
+  if(has){if(s.exists){const d=s.data();S.set={...(d.set||{})};S.wlog=[...(d.wlog||[])]}
+    c.docs.forEach(q=>{const d=q.data();if(d&&d.d)S.checks[d.d]={...(d.t||{})}});lsSave();route()}
+  else if(!s.metadata?.fromCache&&(Object.keys(S.set).length||Object.keys(S.checks).length)){db.doc('app/state').set({set:S.set,wlog:S.wlog}).catch(()=>{});Object.keys(S.checks).forEach(k=>db.doc('checks/'+k).set({d:k,t:S.checks[k]}).catch(()=>{}))}
+  $('sync').textContent='Synced to your account'}catch(e){}})();
+}
+</script>
+</body>
+</html>
